@@ -13,35 +13,41 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum steps{
- fullname
- contact
- region
- complate
+enum steps {
+  fullname
+  contact
+  region
+  complate
 }
+
 model user {
-  id Int @id @default(autoincrement())
-  telegramId String @unique
-  fullname String?
-  contact String? @unique
-  region String?
-  step String @default("fullname")
-  createdAt DateTime @default(now())
+  id         Int      @id @default(autoincrement())
+  telegramId String   @unique
+  fullname   String?
+  contact    String?  @unique
+  region     String?
+  step       String   @default("fullname")
+  createdAt  DateTime @default(now())
+  tests      Test[]
 }
+
 model Test {
-  id Int @id @default(autoincrement())
-  code Int? @unique
-  answers String?
-  isActive Boolean @default(true)
+  id        Int      @id @default(autoincrement())
+  code      Int?     @unique
+  answers   String?
+  isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
-  }
-  model TestResult{
-    id Int @id @default(autoincrement())
-    telegramId String ?
-    fullname String?
-    testId Int?
-    userAnswers String?
-    score Int?
-    total_quest Int?
-    createdAt DateTime @default(now())
-  }
+  creatorId String?
+  creator   user?     @relation(fields: [creatorId], references: [telegramId])
+}
+
+model TestResult {
+  id          Int      @id @default(autoincrement())
+  telegramId  String?
+  fullname    String?
+  testId      Int?
+  userAnswers String?
+  score       Int?
+  total_quest Int?
+  createdAt   DateTime @default(now())
+}
