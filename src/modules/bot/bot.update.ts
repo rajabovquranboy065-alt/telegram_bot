@@ -188,7 +188,7 @@ export class BotUpdate {
                     .split('')
                     .map((harf, index) => `${index + 1}${harf}`)
                     .join(', ');
-                await ctx.reply(`🔑 Test kodingiz: ${test.code}\n📋 Javoblaringiz: ${formatted}\n📅 Sana:${test.createdAt.toLocaleDateString('uz-UZ')}`,Markup.inlineKeyboard([[Markup.button.callback('o`chirish','del')]]))
+                await ctx.reply(`🔑 Test kodingiz: ${test.code}\n📋 Javoblaringiz: ${formatted}\n📅 Sana:${test.createdAt.toLocaleDateString('uz-UZ')}`,Markup.inlineKeyboard([[Markup.button.callback('o`chirish',`del:${test.id}`)]]))
             }
 
         }
@@ -420,6 +420,19 @@ export class BotUpdate {
         ctx.reply('muvaffaqiyatli royhatdan o`tdingiz\nKerakli bo`limni tanlang', this.getMainMenu())
         return;
 
+    }
+    @Action(/^del/)
+    async DeleteTests(@Ctx() ctx:Context){
+        if(!ctx.callbackQuery || !('data' in ctx.callbackQuery)) return;
+        let delTestId=ctx.callbackQuery.data.split(':')[1]
+        await ctx.answerCbQuery("test o`chirildi",{show_alert:true})
+        await ctx.deleteMessage().catch(()=>{})
+        await this.prismaService.test.update({
+            where:{id:Number(delTestId)},
+            data:{isActive:false}
+
+        })
+        return;
     }
 
 
